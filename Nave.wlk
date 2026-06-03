@@ -50,14 +50,34 @@ class Nave {
     }
 
     method condicionAdicional()
+
+    method recibirAmenaza() {
+        self.escapar()
+        self.avisar()
+    }
+
+    method escapar()
+
+    method avisar()
+
+    method estaDeRelajo() {
+        return
+        self.estaTranquila() and
+        self.tienePocaActividad()
+    }
+
+    method tienePocaActividad() = true // como solo hay dos que cumplen, es preferible no hacer n método abstracto y que las que no tienen algo particular solo devuelvan true
 }
 
 class NaveBaliza inherits Nave {
 
     var baliza
 
+    cambioDeColor = false
+
     method cambiarColorDeBaliza(colorNuevo) {
         baliza = colorNuevo
+        cambioColor = true
     }
 
     method baliza() {
@@ -73,6 +93,16 @@ class NaveBaliza inherits Nave {
     override method condicionAdicional() {
         return baliza != "rojo"
     }
+
+    override method escapar() {
+        self.irHaciaElSol()
+    }
+
+    override method avisar() {
+        self.cambiarColorDeBaliza("rojo")
+    }
+
+    override method tienePocaActividad() = cambioDeColor
 }
 
 class NavePasajeros inherits Nave {
@@ -83,12 +113,23 @@ class NavePasajeros inherits Nave {
 
     var bebida
 
+    var cantidadRacionesServidas = 0
+
     method cargarComida(unValor) {
         comida += unValor
     }
 
+    method consumirComida(unValor) {
+        comida = (comida - unValor).max(0)
+        cantidadRacionesServidas += unValor
+    }
+
     method cargarBebida(unValor) {
         bebida += unValor
+    }
+
+    method consumirBebida(unValor) {
+        bebida = (bebida - unValor).max(0)
     }
 
     override method prepararViaje() {
@@ -99,6 +140,19 @@ class NavePasajeros inherits Nave {
     }
 
     override method condicionAdicional() = true
+
+    override method escapar() {
+        self.acelerar(velocidad)
+    }
+
+    override method avisar() {
+        self.consumirComida(pasajeros)
+        self.consumirBebida(pasajeros * 2)
+    }
+
+    override method tienePocaActividad() {
+        return cantidadRacionesServidas < 50
+    }
 }
 
 class NaveDeCombate inherits Nave {
@@ -132,6 +186,15 @@ class NaveDeCombate inherits Nave {
     }
 
     override method condicionAdicional() = not misilesDesplegados
+
+    override method escapar() {
+        self.acercarseUnPocoAlSol()
+        self.acercarseUnPocoAlSol()
+    }
+
+    override method avisar() {
+        self.emitirMensaje("Amenaza recibida")
+    }
 }
 
 class NaveHospital inherits NavePasajeros {
@@ -147,11 +210,22 @@ class NaveHospital inherits NavePasajeros {
     override method condicionAdicional() {
         return not tienePreparadosQuirofanos
     }
+
+    override method recibirAmenaza() {
+        super()
+        self.prepararQuirofanos()
+    }
 }
 
 class NaveDeCombateSigilosa inherits NaveDeCombate {
 
     override method condicionAdicional() {
         return super() and estaVisible
+    }
+
+    override method escapar() {
+        super()
+        self.desplegarMisiles()
+        self.ponerseInvisible()
     }
 }
